@@ -1,0 +1,38 @@
+/* Sidebar on the left, content on the right; stacks on phones. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 40px;
+  display: flex;
+  gap: 60px;
+  max-width: 1100px;
+  font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #666;
+  background: #fff;
+}
+
+a { color: #1f1f1f; font-weight: 600; text-decoration: none; }
+a:hover, a:focus { text-decoration: underline; }
+strong { color: #1f1f1f; }
+
+.sidebar { flex: 0 0 180px; }
+.sidebar h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.2; }
+.sidebar h1 a { font-weight: 700; color: #121212; }
+.sidebar .affiliation { margin: 0 0 32px; font-size: 12px; color: #767676; }
+.sidebar nav a { display: block; padding: 4px 0; font-size: 16px; font-weight: 500; }
+.sidebar nav a[aria-current] { color: #767676; }
+
+main { flex: 1; min-width: 0; }
+main > :first-child { margin-top: 0; }
+main h2 { margin: 48px 0 24px; font-size: 22px; font-weight: 400; color: #121212; }
+main li { margin-bottom: 10px; }
+.portrait { float: right; width: 220px; max-width: 40%; margin: 0 0 20px 40px; }
+.paper { margin: 0 0 24px; }
+
+@media (max-width: 700px) {
+  body { display: block; padding: 24px; }
+  .sidebar { margin-bottom: 32px; }
+  .sidebar .affiliation { margin-bottom: 16px; }
+  .sidebar nav a { display: inline-block; margin-right: 16px; }
+}
