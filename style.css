@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 
 body {
-  margin: 0;
+  margin: 0 auto; /* centers the page in wide windows */
   padding: 40px;
   display: flex;
   gap: 60px;
@@ -12,13 +12,14 @@ body {
   background: #fff;
 }
 
-a { color: #1f1f1f; font-weight: 600; text-decoration: none; }
+/* #00274C is University of Michigan blue */
+a, strong { color: #00274C; }
+a { font-weight: 600; text-decoration: none; }
 a:hover, a:focus { text-decoration: underline; }
-strong { color: #1f1f1f; }
 
 .sidebar { flex: 0 0 180px; }
 .sidebar h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.2; }
-.sidebar h1 a { font-weight: 700; color: #121212; }
+.sidebar h1 a { font-weight: 700; }
 .sidebar .affiliation { margin: 0 0 32px; font-size: 12px; color: #767676; }
 .sidebar nav a { display: block; padding: 4px 0; font-size: 16px; font-weight: 500; }
 .sidebar nav a[aria-current] { color: #767676; }
