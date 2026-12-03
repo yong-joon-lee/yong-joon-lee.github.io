@@ -7,7 +7,8 @@
 <meta name="description" content="Your Name, Your Title at Your University.">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Home page only: four characters head a ball back and forth along a line near the bottom. */
+/* Home page only: the human heads a "?" down the line; each AI that touches it adds its colour,
+   and it comes back as a lit bulb, flashes at the human, and resets to "?". */
 body { min-height: 100vh; position: relative; padding-bottom: 290px; }
 .play { position: absolute; left: 40px; right: 40px; bottom: 110px; height: 150px; border-bottom: 1.5px solid #00274C; }
 .play .actor { position: absolute; bottom: 0; width: 64px; margin-left: -32px; }
@@ -15,10 +16,33 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
 .play .ink { stroke: #00274C; stroke-linecap: round; fill: none; }
 /* Timing: the ball takes .9s between neighbours, so there-and-back is 5.4s.
    Each jump peaks exactly when the ball is overhead; .late shifts it half a cycle. */
-.play .ball-x { position: absolute; bottom: 70px; left: 12.5%; width: 16px; height: 16px; margin-left: -8px; animation: pass 2.7s linear infinite alternate; }
-.play .ball-x::after { content: ""; position: absolute; left: 0; bottom: -72px; width: 16px; height: 4px; border-radius: 50%; background: #00274C; animation: shadow .9s infinite; }
+.play .ball-x { position: absolute; bottom: 66px; left: 12.5%; width: 26px; height: 26px; margin-left: -13px; animation: pass 2.7s linear infinite alternate; }
+.play .ball-x::after { content: ""; position: absolute; left: 4px; bottom: -68px; width: 18px; height: 4px; border-radius: 50%; background: #00274C; animation: shadow .9s infinite; }
 .play .ball-y { animation: arc .9s infinite; }
-.play .ball-y svg { display: block; width: 16px; height: 16px; animation: spin 1.1s linear infinite; }
+.play .ball-y svg { display: block; width: 26px; height: 26px; overflow: visible; }
+.play .ball-y text { font-size: 12px; font-weight: 700; fill: #00274C; text-anchor: middle; }
+/* Ball stages, in % of the 5.4s loop: GPT touches at 0, Claude 16.67, Gemini 33.33,
+   the human 50, then Gemini 66.67 and Claude 83.33 on the way back out.
+   The hidden-by-default parts keep a plain "?" ball when motion is reduced. */
+.play .bulb, .play .rays, .play .burst, .play .ring { opacity: 0; }
+.play .glass { animation: glass 5.4s step-end infinite; }
+.play .q { animation: q 5.4s step-end infinite; }
+.play .bulb, .play .ring.g { animation: half 5.4s step-end infinite; }
+.play .ring.b { animation: ring-b 5.4s step-end infinite; }
+.play .ring.o { animation: ring-o 5.4s step-end infinite; }
+.play .rays { animation: rays 5.4s step-end infinite; }
+.play .burst { animation: burst 5.4s infinite; }
+@keyframes glass { 0% { fill: #fff3c4; } 16.67% { fill: #ffe066; } 33.33% { fill: #FFCB05; } 50% { fill: #fff; } }
+@keyframes q { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes half { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes ring-b { 0% { opacity: 1; } 50% { opacity: 0; } 66.67% { opacity: 1; } }
+@keyframes ring-o { 0% { opacity: 1; } 50% { opacity: 0; } 83.33% { opacity: 1; } }
+@keyframes rays { 0% { opacity: 0; } 33.33% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes burst {
+  0%, 49.99% { transform: scale(.8); opacity: 0; }
+  50% { transform: scale(.8); opacity: .9; }
+  58%, 100% { transform: scale(2.8); opacity: 0; }
+}
 .play .end { animation: head-end 5.4s infinite; }
 .play .mid { animation: head-mid 5.4s infinite; }
 .play .late { animation-delay: -2.7s; }
@@ -76,11 +100,16 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
        Parts that rotate or pulse sit in their own <g> so they turn around that group's origin. -->
   <div class="play" aria-hidden="true">
     <div class="ball-x"><div class="ball-y">
-      <svg viewBox="-10 -10 20 20">
-        <circle r="9" fill="#fff"/>
-        <path fill="#00274C" d="M0-3.6L3.4-1.1L2.1 2.9L-2.1 2.9L-3.4-1.1ZM0-6.5L-2.5-8.6L2.5-8.6ZM6.2-2L7.5-5L9-.3ZM3.8 5.3L7.1 5.5L3.1 8.5ZM-3.8 5.3L-3.1 8.5L-7.1 5.5ZM-6.2-2L-9-.3L-7.5-5Z"/>
-        <path class="ink" stroke-width=".9" d="M0-3.6V-6.5M3.4-1.1L6.2-2M2.1 2.9L3.8 5.3M-2.1 2.9L-3.8 5.3M-3.4-1.1L-6.2-2"/>
-        <circle class="ink" r="9" stroke-width="1.2"/>
+      <svg viewBox="-13 -13 26 26">
+        <circle class="burst" r="9" fill="none" stroke="#f2a900" stroke-width="1.5"/>
+        <path class="rays" stroke="#f2a900" stroke-width="1.5" stroke-linecap="round" d="M10.8 0H12.6M-10.8 0H-12.6M0-10.8V-12.6M7.6-7.6L8.9-8.9M-7.6-7.6L-8.9-8.9M7.6 7.6L8.9 8.9M-7.6 7.6L-8.9 8.9"/>
+        <g class="bulb"><rect x="-3.5" y="8.2" width="7" height="4" rx="1" fill="#00274C"/></g>
+        <circle class="glass" r="9" fill="#fff" stroke="#00274C" stroke-width="1.2"/>
+        <circle class="ring b" r="9" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(-90)"/>
+        <circle class="ring o" r="9" fill="none" stroke="#d97a50" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(30)"/>
+        <circle class="ring g" r="9" fill="none" stroke="#12a37f" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(150)"/>
+        <text class="q" y="4.3">?</text>
+        <path class="ink bulb" stroke-width="1.1" stroke-linejoin="round" d="M-3.2 3L-1.6-2L0 3L1.6-2L3.2 3"/>
       </svg>
     </div></div>
 
