@@ -10,28 +10,33 @@
 /* Home page only: the human heads a "?" down the line; each AI that touches it adds its colour,
    and it comes back as a lit bulb, flashes at the human, and resets to "?". */
 body { min-height: 100vh; position: relative; padding-bottom: 290px; }
+/* --t = seconds the ball takes between neighbours; --arc = how high it flies.
+   Wide screens put the characters about three times further apart, so the ball
+   gets more time and a higher arc there; phones keep the original pace. */
+.play { --t: .9s; --arc: -56px; }
+@media (min-width: 701px) { .play { --t: 1.4s; --arc: -110px; } body { padding-bottom: 350px; } }
 .play { position: absolute; left: 40px; right: 40px; bottom: 110px; height: 150px; border-bottom: 1.5px solid #00274C; }
 .play .actor { position: absolute; bottom: 0; width: 64px; margin-left: -32px; }
 .play .actor svg { display: block; width: 64px; height: 76px; overflow: visible; }
 .play .ink { stroke: #00274C; stroke-linecap: round; fill: none; }
-/* Timing: the ball takes .9s between neighbours, so there-and-back is 5.4s.
+/* Timing: the ball takes --t between neighbours, so there-and-back is 6 x --t.
    Each jump peaks exactly when the ball is overhead; .late shifts it half a cycle. */
-.play .ball-x { position: absolute; bottom: 66px; left: 12.5%; width: 26px; height: 26px; margin-left: -13px; animation: pass 2.7s linear infinite alternate; }
-.play .ball-x::after { content: ""; position: absolute; left: 4px; bottom: -68px; width: 18px; height: 4px; border-radius: 50%; background: #00274C; animation: shadow .9s infinite; }
-.play .ball-y { animation: arc .9s infinite; }
+.play .ball-x { position: absolute; bottom: 66px; left: 12.5%; width: 26px; height: 26px; margin-left: -13px; animation: pass calc(var(--t) * 3) linear infinite alternate; }
+.play .ball-x::after { content: ""; position: absolute; left: 4px; bottom: -68px; width: 18px; height: 4px; border-radius: 50%; background: #00274C; animation: shadow var(--t) infinite; }
+.play .ball-y { animation: arc var(--t) infinite; }
 .play .ball-y svg { display: block; width: 26px; height: 26px; overflow: visible; }
 .play .ball-y text { font-size: 12px; font-weight: 700; fill: #00274C; text-anchor: middle; }
-/* Ball stages, in % of the 5.4s loop: GPT touches at 0, Claude 16.67, Gemini 33.33,
+/* Ball stages, in % of the loop: GPT touches at 0, Claude 16.67, Gemini 33.33,
    the human 50, then Gemini 66.67 and Claude 83.33 on the way back out.
    The hidden-by-default parts keep a plain "?" ball when motion is reduced. */
 .play .bulb, .play .rays, .play .burst, .play .ring { opacity: 0; }
-.play .glass { animation: glass 5.4s step-end infinite; }
-.play .q { animation: q 5.4s step-end infinite; }
-.play .bulb, .play .ring.g { animation: half 5.4s step-end infinite; }
-.play .ring.b { animation: ring-b 5.4s step-end infinite; }
-.play .ring.o { animation: ring-o 5.4s step-end infinite; }
-.play .rays { animation: rays 5.4s step-end infinite; }
-.play .burst { animation: burst 5.4s infinite; }
+.play .glass { animation: glass calc(var(--t) * 6) step-end infinite; }
+.play .q { animation: q calc(var(--t) * 6) step-end infinite; }
+.play .bulb, .play .ring.g { animation: half calc(var(--t) * 6) step-end infinite; }
+.play .ring.b { animation: ring-b calc(var(--t) * 6) step-end infinite; }
+.play .ring.o { animation: ring-o calc(var(--t) * 6) step-end infinite; }
+.play .rays { animation: rays calc(var(--t) * 6) step-end infinite; }
+.play .burst { animation: burst calc(var(--t) * 6) infinite; }
 @keyframes glass { 0% { fill: #fff3c4; } 16.67% { fill: #ffe066; } 33.33% { fill: #FFCB05; } 50% { fill: #fff; } }
 @keyframes q { 0% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes half { 0% { opacity: 1; } 50% { opacity: 0; } }
@@ -43,9 +48,9 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
   50% { transform: scale(.8); opacity: .9; }
   58%, 100% { transform: scale(2.8); opacity: 0; }
 }
-.play .end { animation: head-end 5.4s infinite; }
-.play .mid { animation: head-mid 5.4s infinite; }
-.play .late { animation-delay: -2.7s; }
+.play .end { animation: head-end calc(var(--t) * 6) infinite; }
+.play .mid { animation: head-mid calc(var(--t) * 6) infinite; }
+.play .late { animation-delay: calc(var(--t) * -3); }
 .play .spin { animation: spin 7s linear infinite; }
 .play .twinkle { animation: twinkle .9s ease-in-out infinite alternate; }
 .play .blink { animation: blink .9s steps(1) infinite; }
@@ -54,7 +59,7 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
 @keyframes pass { to { left: 87.5%; } }
 @keyframes arc {
   0%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
-  50% { transform: translateY(-56px); animation-timing-function: ease-in; }
+  50% { transform: translateY(var(--arc)); animation-timing-function: ease-in; }
 }
 @keyframes shadow {
   0%, 100% { transform: scale(1); opacity: .3; animation-timing-function: ease-out; }
