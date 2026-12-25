@@ -1,5 +1,6 @@
 /* Sidebar on the left, content on the right; stacks on phones. */
 * { box-sizing: border-box; }
+html { overflow-y: scroll; } /* scrollbar space on every page, so columns do not shift between them */
 
 body {
   margin: 0 auto; /* centers the page in wide windows */
@@ -10,7 +11,11 @@ body {
   font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: #666;
   background: #fff;
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 100px; /* room for the copyright line */
 }
+footer { position: absolute; left: 40px; bottom: 40px; font-size: 12px; color: #767676; }
 
 /* #00274C is University of Michigan blue */
 a, strong { color: #00274C; }
@@ -29,7 +34,8 @@ main > :first-child { margin-top: 0; }
 main h2 { margin: 48px 0 24px; font-size: 22px; font-weight: 400; color: #121212; }
 main li { margin-bottom: 10px; }
 .portrait { float: right; width: 220px; max-width: 40%; margin: 0 0 20px 40px; }
-.paper { margin: 0 0 24px; }
+/* Each paper: a white box with a soft blue-grey outline, sitting on a pale maize block. */
+.paper { margin: 0 8px 28px 0; padding: 18px 22px; background: #fff; border: 1px solid #8C9DB3; box-shadow: 7px 7px 0 #FBEBB5; }
 main h3 { margin: 0 0 12px; font-size: 14px; color: #00274C; }
 small { font-size: 12px; }
 /* Awards, media and similar notes under a paper: small and indented, as on the CV. */
@@ -45,7 +51,8 @@ small { font-size: 12px; }
 .rows li span:last-child { white-space: nowrap; }
 
 @media (max-width: 700px) {
-  body { display: block; padding: 24px; }
+  body { display: block; padding: 24px 24px 80px; }
+  footer { left: 24px; bottom: 24px; }
   .sidebar { margin-bottom: 32px; }
   .sidebar .affiliation { margin-bottom: 16px; }
   .sidebar nav a { display: inline-block; margin-right: 16px; }
