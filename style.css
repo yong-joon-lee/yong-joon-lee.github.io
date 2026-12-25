@@ -1,9 +1,9 @@
 /* Sidebar on the left, content on the right; stacks on phones. */
 * { box-sizing: border-box; }
-html { overflow-y: scroll; } /* scrollbar space on every page, so columns do not shift between them */
 
 body {
-  margin: 0 auto; /* centers the page in wide windows */
+  /* Centers the page in wide windows. 100vw counts the scrollbar too, so columns do not shift between pages with and without one. */
+  margin: 0 0 0 max(0px, calc((100vw - 1100px) / 2));
   padding: 40px;
   display: flex;
   gap: 60px;
