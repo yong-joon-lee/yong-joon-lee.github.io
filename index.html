@@ -182,12 +182,12 @@ body { padding-bottom: 330px; }
       const first = starter === null;
       if (first) starter = 'human';
       agreed = true;
-      return land(human, () => show(first ? 'Good question! Now tap the AIs to help build it.' : 'Worth trying! Now tap the AIs to build it.'));
+      return land(human, () => show(first ? 'Good question! Now tap the AIs to help answer it.' : 'Worth trying! Now tap the AIs to build it.'));
     }
     if (added.size < 3) return show('Not built yet. Tap the other AIs first.');
     lit = party = true;
     land(human, () => {
-      show(starter === 'human' ? 'Voilà! A human question, built with AI.\nWhat if AI goes first?' : 'Voilà! An AI suggestion, a human choice.\nWhat if the human goes first?');
+      show(starter === 'human' ? 'Voilà! A human question, answered with AI.\nWhat if AI goes first?' : 'Voilà! An AI idea, chosen by a human.\nWhat if the human goes first?');
       buttons.forEach((x, i) => hop(x, 150 + i * 90));
       const c = at(idea, .35), all = Object.values(colour);
       for (let i = 0; i < 16; i++) fling(c, [c[0] + Math.cos(i * .393) * 110, c[1] + Math.sin(i * .393) * 60 + 30], all[i % 4], 40, 700 + i % 4 * 80);
