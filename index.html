@@ -8,75 +8,35 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Home page only: the human heads a "?" down the line; each AI that touches it adds its colour,
-   and it comes back as a lit bulb, flashes at the human, and resets to "?". */
-body { min-height: 100vh; position: relative; padding-bottom: 290px; }
-/* --t = seconds the ball takes between neighbours; --arc = how high it flies.
-   Wide screens put the characters about three times further apart, so the ball
-   gets more time and a higher arc there; phones keep the original pace. */
-.play { --t: .9s; --arc: -56px; }
-@media (min-width: 701px) { .play { --t: 1.4s; --arc: -110px; } body { padding-bottom: 350px; } }
-.play { position: absolute; left: 40px; right: 40px; bottom: 110px; height: 150px; border-bottom: 1.5px solid #00274C; }
-.play .actor { position: absolute; bottom: 0; width: 64px; margin-left: -32px; }
-.play .actor svg { display: block; width: 64px; height: 76px; overflow: visible; }
-.play .ink { stroke: #00274C; stroke-linecap: round; fill: none; }
-/* Timing: the ball takes --t between neighbours, so there-and-back is 6 x --t.
-   Each jump peaks exactly when the ball is overhead; .late shifts it half a cycle. */
-.play .ball-x { position: absolute; bottom: 66px; left: 12.5%; width: 26px; height: 26px; margin-left: -13px; animation: pass calc(var(--t) * 3) linear infinite alternate; }
-.play .ball-x::after { content: ""; position: absolute; left: 4px; bottom: -68px; width: 18px; height: 4px; border-radius: 50%; background: #00274C; animation: shadow var(--t) infinite; }
-.play .ball-y { animation: arc var(--t) infinite; }
-.play .ball-y svg { display: block; width: 26px; height: 26px; overflow: visible; }
-.play .ball-y text { font-size: 12px; font-weight: 700; fill: #00274C; text-anchor: middle; }
-/* Ball stages, in % of the loop: GPT touches at 0, Claude 16.67, Gemini 33.33,
-   the human 50, then Gemini 66.67 and Claude 83.33 on the way back out.
-   The hidden-by-default parts keep a plain "?" ball when motion is reduced. */
-.play .bulb, .play .rays, .play .burst, .play .ring { opacity: 0; }
-.play .glass { animation: glass calc(var(--t) * 6) step-end infinite; }
-.play .q { animation: q calc(var(--t) * 6) step-end infinite; }
-.play .bulb, .play .ring.g { animation: half calc(var(--t) * 6) step-end infinite; }
-.play .ring.b { animation: ring-b calc(var(--t) * 6) step-end infinite; }
-.play .ring.o { animation: ring-o calc(var(--t) * 6) step-end infinite; }
-.play .rays { animation: rays calc(var(--t) * 6) step-end infinite; }
-.play .burst { animation: burst calc(var(--t) * 6) infinite; }
-@keyframes glass { 0% { fill: #fff3c4; } 16.67% { fill: #ffe066; } 33.33% { fill: #FFCB05; } 50% { fill: #fff; } }
-@keyframes q { 0% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes half { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes ring-b { 0% { opacity: 1; } 50% { opacity: 0; } 66.67% { opacity: 1; } }
-@keyframes ring-o { 0% { opacity: 1; } 50% { opacity: 0; } 83.33% { opacity: 1; } }
-@keyframes rays { 0% { opacity: 0; } 33.33% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes burst {
-  0%, 49.99% { transform: scale(.8); opacity: 0; }
-  50% { transform: scale(.8); opacity: .9; }
-  58%, 100% { transform: scale(2.8); opacity: 0; }
-}
-.play .end { animation: head-end calc(var(--t) * 6) infinite; }
-.play .mid { animation: head-mid calc(var(--t) * 6) infinite; }
-.play .late { animation-delay: calc(var(--t) * -3); }
-.play .spin { animation: spin 7s linear infinite; }
-.play .twinkle { animation: twinkle .9s ease-in-out infinite alternate; }
-.play .blink { animation: blink .9s steps(1) infinite; }
-.play .wave { animation: wave .45s ease-in-out infinite alternate; }
-.play .wave.r { animation-direction: alternate-reverse; }
-@keyframes pass { to { left: 87.5%; } }
-@keyframes arc {
-  0%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
-  50% { transform: translateY(var(--arc)); animation-timing-function: ease-in; }
-}
-@keyframes shadow {
-  0%, 100% { transform: scale(1); opacity: .3; animation-timing-function: ease-out; }
-  50% { transform: scale(.5); opacity: .12; animation-timing-function: ease-in; }
-}
-@keyframes head-end { 0%, 100% { transform: translateY(-14px); } 6%, 94% { transform: translateY(0); } }
-@keyframes head-mid {
-  0%, 10.6%, 22.7%, 77.3%, 89.4%, 100% { transform: translateY(0); }
-  16.67%, 83.33% { transform: translateY(-14px); }
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes twinkle { to { transform: scale(1.1); } }
-@keyframes blink { 50% { opacity: .25; } }
-@keyframes wave { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
-@media (max-width: 700px) { .play { left: 24px; right: 24px; } }
-@media (prefers-reduced-motion: reduce) { .play * { animation: none; } }
+/* Home page only: a tiny game. The human or an AI starts the idea, the AIs build the bulb, and the
+   human makes the final call. Who started decides the ending. Nothing moves until a visitor taps,
+   apart from one small hop each when the page opens. */
+body { padding-bottom: 330px; }
+.game { --size: 1; position: absolute; left: 24px; right: 24px; bottom: 112px; height: 170px; border-bottom: 1.5px solid #00274C; }
+@media (min-width: 701px) { .game { --size: 1.25; left: 40px; right: 40px; } body { padding-bottom: 380px; } }
+.game .ink { stroke: #00274C; stroke-linecap: round; fill: none; }
+.game button { position: absolute; bottom: 0; width: 52px; height: 76px; margin-left: -26px; padding: 0; border: 0; background: none; cursor: pointer; transform: scale(var(--size)); transform-origin: 50% 100%; }
+.game button svg { display: block; width: 64px; height: 76px; margin-left: -6px; overflow: visible; transition: transform .2s; animation: hello .5s ease-out var(--wait, .8s); }
+.game .lead { width: 60px; margin-left: -30px; transform: scale(calc(var(--size) * 1.2)); } /* the human stands a little taller */
+.game .lead svg { margin-left: -2px; }
+@media (hover: hover) { .game button:hover svg { transform: translateY(-5px); } }
+.game button:focus-visible { outline: 2px solid #2F65A7; outline-offset: 2px; border-radius: 8px; }
+@keyframes hello { 40% { transform: translateY(-10px); } }
+.game .idea { position: absolute; left: 39%; bottom: 0; width: 104px; margin-left: -52px; transform: scale(var(--size)); transform-origin: 50% 100%; }
+.game .idea svg { display: block; width: 104px; height: 150px; overflow: visible; }
+.game .plan { fill: none; stroke: #A9BACD; stroke-width: 1.4; stroke-dasharray: 3 4; stroke-linecap: round; }
+.game .ask { font-size: 34px; font-weight: 700; fill: #00274C; text-anchor: middle; opacity: 0; transition: opacity .3s; }
+.game .asked .ask { opacity: 1; }
+.game .part { opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .45s cubic-bezier(.3, 1.7, .5, 1); }
+.game .part.in { opacity: 1; transform: none; }
+.game .part.in + .plan, .game .lit .ask, .game .wired .ask { opacity: 0; }
+.game .glass { fill: #fff; transition: fill .5s; }
+.game .lit .glass { fill: #FFE27A; }
+.game .rays { opacity: 0; transform: scale(.8); transform-origin: 52px 54px; transition: opacity .4s, transform .5s cubic-bezier(.3, 1.7, .5, 1); }
+.game .lit .rays { opacity: 1; transform: none; }
+.game .say { position: absolute; left: 0; right: 0; top: 100%; margin: 14px 0 0; font-size: 13px; text-align: center; white-space: pre-line; color: #595959; }
+.game .bit { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .game * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -104,25 +64,36 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
 
   <p> Feel free to reach out at <a href="mailto:yongjlee@umich.edu">yongjlee@umich.edu</a> :) </p>
 
-  <!-- Decorative strip, home page only (no script). Original drawings, not official logos.
-       Parts that rotate or pulse sit in their own <g> so they turn around that group's origin. -->
-  <div class="play" aria-hidden="true">
-    <div class="ball-x"><div class="ball-y">
-      <svg viewBox="-13 -13 26 26">
-        <circle class="burst" r="9" fill="none" stroke="#f2a900" stroke-width="1.5"/>
-        <path class="rays" stroke="#f2a900" stroke-width="1.5" stroke-linecap="round" d="M10.8 0H12.6M-10.8 0H-12.6M0-10.8V-12.6M7.6-7.6L8.9-8.9M-7.6-7.6L-8.9-8.9M7.6 7.6L8.9 8.9M-7.6 7.6L-8.9 8.9"/>
-        <g class="bulb"><rect x="-3.5" y="8.2" width="7" height="4" rx="1" fill="#00274C"/></g>
-        <circle class="glass" r="9" fill="#fff" stroke="#00274C" stroke-width="1.2"/>
-        <circle class="ring b" r="9" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(-90)"/>
-        <circle class="ring o" r="9" fill="none" stroke="#d97a50" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(30)"/>
-        <circle class="ring g" r="9" fill="none" stroke="#12a37f" stroke-width="2.2" stroke-dasharray="18.85 37.7" transform="rotate(150)"/>
-        <text class="q" y="4.3">?</text>
-        <path class="ink bulb" stroke-width="1.1" stroke-linejoin="round" d="M-3.2 3L-1.6-2L0 3L1.6-2L3.2 3"/>
+  <!-- Tiny game: anyone can start, the AIs build, the human makes the final call. Original drawings, not official logos. -->
+  <div class="game" role="group" aria-label="Small game: light the idea">
+    <div class="idea" aria-hidden="true"><svg viewBox="0 0 104 150">
+      <path class="rays" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" d="M52-8V-20M96 10L105 1M8 10L-1 1M112 54H124M-8 54H-20"/>
+      <g class="part" data-part="sunburst"><path class="glass" stroke="#d97a50" stroke-width="3.5" stroke-linejoin="round" d="M36 110C36 92 6 86 6 52A46 46 0 0 1 98 52C98 86 68 92 68 110Z"/></g>
+      <path class="plan" d="M36 110C36 92 6 86 6 52A46 46 0 0 1 98 52C98 86 68 92 68 110Z"/>
+      <text class="ask" x="52" y="66">?</text>
+      <g class="part" data-part="star"><path fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M45 108V84L32 58L42 66L52 56L62 66L72 58L59 84V108"/></g>
+      <g class="part" data-part="human"><path fill="#FFCB05" stroke="#00274C" stroke-width="1.6" stroke-linejoin="round" d="M52 24L56.500 36.500L69 41L56.500 45.500L52 58L47.500 45.500L35 41L47.500 36.500Z"/></g>
+      <g class="part" data-part="robot"><rect x="33" y="112" width="38" height="9" rx="4" fill="#12a37f"/><rect x="35" y="123" width="34" height="9" rx="4" fill="#12a37f"/><path fill="#0d7d61" d="M39 134H65L60 149H44Z"/></g>
+      <path class="plan" d="M37 112H67A4 4 0 0 1 67 121H37A4 4 0 0 1 37 112ZM39 123H65A4 4 0 0 1 65 132H39A4 4 0 0 1 39 123ZM39 134H65L60 149H44Z"/>
+    </svg></div>
+    <button type="button" class="lead" data-part="human" aria-label="Human" style="left:13%">
+      <svg viewBox="-32 -76 64 76">
+        <path class="ink" stroke-width="2.5" d="M-3.5-10V-3M3.5-10V-3"/>
+        <rect x="-7" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/><rect x="1" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/>
+        <g transform="translate(-5 -21)"><path class="ink wave" stroke-width="2.5" d="M0 0L-7 7"/></g>
+        <g transform="translate(5 -21)"><path class="ink wave r" stroke-width="2.5" d="M0 0L7 7"/></g>
+        <path fill="#FFCB05" stroke="#00274C" stroke-width="1.8" stroke-linejoin="round" d="M-5-24H5L9-9H-9Z"/>
+        <path fill="#00274C" d="M-16-38Q-17-55 0-55Q17-55 16-38L18-27Q13-26 12-31H-12Q-13-26-18-27Z"/>
+        <circle cx="0" cy="-37" r="13.5" fill="#fff" stroke="#00274C" stroke-width="1.8"/>
+        <path fill="#00274C" d="M-13.5-40Q-12-52 0-52Q12-52 13.5-40Q9-45 5-41Q3-46-2-42Q-6-46-13.5-40Z"/>
+        <circle cx="-5.5" cy="-35" r="2.3" fill="#00274C"/><circle cx="5.5" cy="-35" r="2.3" fill="#00274C"/>
+        <circle cx="-4.8" cy="-35.8" r=".8" fill="#fff"/><circle cx="6.2" cy="-35.8" r=".8" fill="#fff"/>
+        <circle cx="-9" cy="-31" r="1.7" fill="#f4a6a0"/><circle cx="9" cy="-31" r="1.7" fill="#f4a6a0"/>
+        <path class="ink" stroke-width="1.2" d="M-2.5-30.5Q0-28.5 2.5-30.5"/>
       </svg>
-    </div></div>
-
-    <div class="actor" style="left:12.5%">
-      <svg class="end" viewBox="-32 -76 64 76">
+    </button>
+    <button type="button" data-part="robot" aria-label="Robot" style="left:63%; --wait:1s">
+      <svg viewBox="-32 -76 64 76">
         <path class="ink" stroke-width="3" d="M-6-11V-2M6-11V-2"/>
         <path stroke="#12a37f" stroke-width="4" stroke-linecap="round" d="M-12-22l-7 6M12-22l7 6"/>
         <rect x="-12" y="-27" width="24" height="17" rx="5" fill="#12a37f"/>
@@ -132,10 +103,9 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
         <path stroke="#12a37f" stroke-width="2.5" d="M0-49v-4"/>
         <circle class="blink" cx="0" cy="-54.5" r="2.5" fill="#FFCB05"/>
       </svg>
-    </div>
-
-    <div class="actor" style="left:37.5%">
-      <svg class="mid" viewBox="-32 -76 64 76">
+    </button>
+    <button type="button" data-part="sunburst" aria-label="Sunburst" style="left:78%; --wait:1.15s">
+      <svg viewBox="-32 -76 64 76">
         <path class="ink" stroke-width="3" d="M-5-12V-2M5-12V-2"/>
         <g transform="translate(0 -33)">
           <path class="spin" stroke="#d97a50" stroke-width="5" stroke-linecap="round" d="M0 0V-22M0 0L8.5-14.7M0 0L19-11M0 0H17M0 0L19 11M0 0L8.5 14.7M0 0V22M0 0L-8.5 14.7M0 0L-19 11M0 0H-17M0 0L-19-11M0 0L-8.5-14.7"/>
@@ -144,10 +114,9 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
           <circle cx="-3" cy="-.6" r="1.4" fill="#00274C"/><circle cx="4.2" cy="-.6" r="1.4" fill="#00274C"/>
         </g>
       </svg>
-    </div>
-
-    <div class="actor" style="left:62.5%">
-      <svg class="mid late" viewBox="-32 -76 64 76">
+    </button>
+    <button type="button" data-part="star" aria-label="Star" style="left:93%; --wait:1.3s">
+      <svg viewBox="-32 -76 64 76">
         <defs>
           <path id="star" d="M0-24Q6-6 24 0Q6 6 0 24Q-6 6-24 0Q-6-6 0-24Z"/>
           <radialGradient id="gem-r" gradientUnits="userSpaceOnUse" cx="0" cy="-24" r="22"><stop offset=".15" stop-color="#ea4335"/><stop offset="1" stop-color="#ea4335" stop-opacity="0"/></radialGradient>
@@ -162,28 +131,88 @@ body { min-height: 100vh; position: relative; padding-bottom: 290px; }
           <circle cx="-4.2" cy="-1" r="2.3" fill="#fff"/><circle cx="4.2" cy="-1" r="2.3" fill="#fff"/>
         </g>
       </svg>
-    </div>
-
-    <div class="actor" style="left:87.5%">
-      <svg class="end late" viewBox="-32 -76 64 76">
-        <path class="ink" stroke-width="2.5" d="M-3.5-10V-3M3.5-10V-3"/>
-        <rect x="-7" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/><rect x="1" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/>
-        <g transform="translate(-5 -21)"><path class="ink wave" stroke-width="2.5" d="M0 0L-7 7"/></g>
-        <g transform="translate(5 -21)"><path class="ink wave r" stroke-width="2.5" d="M0 0L7 7"/></g>
-        <path fill="#FFCB05" stroke="#00274C" stroke-width="1.8" stroke-linejoin="round" d="M-5-24H5L9-9H-9Z"/>
-        <path fill="#00274C" d="M-16-38Q-17-55 0-55Q17-55 16-38L18-27Q13-26 12-31H-12Q-13-26-18-27Z"/>
-        <circle cx="0" cy="-37" r="13.5" fill="#fff" stroke="#00274C" stroke-width="1.8"/>
-        <path fill="#00274C" d="M-13.5-40Q-12-52 0-52Q12-52 13.5-40Q9-45 5-41Q3-46-2-42Q-6-46-13.5-40Z"/>
-        <circle cx="-5.5" cy="-35" r="2.3" fill="#00274C"/><circle cx="5.5" cy="-35" r="2.3" fill="#00274C"/>
-        <circle cx="-4.8" cy="-35.8" r=".8" fill="#fff"/><circle cx="6.2" cy="-35.8" r=".8" fill="#fff"/>
-        <circle cx="-9" cy="-31" r="1.7" fill="#f4a6a0"/><circle cx="9" cy="-31" r="1.7" fill="#f4a6a0"/>
-        <path class="ink" stroke-width="1.2" d="M-2.5-30.5Q0-28.5 2.5-30.5"/>
-      </svg>
-    </div>
+    </button>
+    <p class="say" aria-live="polite">Who should start the idea? Tap anyone.</p>
   </div>
 </main>
 
 <footer>© 2026 Yongjoon Lee</footer>
 
+<script>
+(() => {
+  const game = document.querySelector('.game'), idea = game.querySelector('.idea'), say = game.querySelector('.say');
+  const buttons = [...game.querySelectorAll('button')];
+  const colour = { robot: '#12a37f', sunburst: '#d97a50', star: '#3b82f6', human: '#FFCB05' };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = say.textContent;
+  const sign = idea.querySelector('.ask');
+  let starter = null;   // who began this round: 'human' or 'ai'
+  let agreed = false;   // the human has asked, or has said yes to the AI's suggestion
+  let lit = false, party = false;
+  const added = new Set(); // the AI parts already in the bulb
+  const hop = (b, wait = 0) => still || b.firstElementChild.animate(
+    [{ transform: 'none' }, { transform: 'translateY(-22px)', easing: 'ease-in' }, { transform: 'none' }],
+    { duration: 420, delay: wait, easing: 'ease-out' });
+  // A coloured dot thrown between two points of the scene.
+  const fling = (from, to, c, lift, ms) => {
+    if (still) return;
+    const d = document.createElement('i'); d.className = 'bit'; d.style.background = c; game.append(d);
+    d.animate([{ transform: `translate(${from[0]}px,${from[1]}px)`, easing: 'ease-out' },
+      { transform: `translate(${(from[0] + to[0]) / 2}px,${Math.min(from[1], to[1]) - lift}px)`, easing: 'ease-in' },
+      { transform: `translate(${to[0]}px,${to[1]}px)` }], ms).onfinish = () => d.remove();
+  };
+  const at = (el, up) => { const g = game.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left + r.width / 2 - g.left, r.top + r.height * up - g.top]; };
+  const show = text => {
+    for (const p of idea.querySelectorAll('.part')) p.classList.toggle('in', p.dataset.part === 'human' ? lit : added.has(p.dataset.part));
+    idea.classList.toggle('asked', starter !== null);
+    sign.textContent = starter === 'ai' ? '!' : '?';
+    idea.classList.toggle('wired', added.has('star'));
+    idea.classList.toggle('lit', lit);
+    say.textContent = text;
+  };
+  const human = game.querySelector('.lead');
+  const land = (b, then) => { fling(at(b, .3), at(idea, .4), colour[b.dataset.part], 60, 450); setTimeout(then, still ? 0 : 430); };
+  // After a finished round the next tap starts a new one, so visitors can try the other route.
+  const fresh = () => { if (!lit) return; starter = null; agreed = lit = false; added.clear(); show(start); };
+  human.addEventListener('click', () => {
+    if (party) return;
+    hop(human);
+    fresh();
+    if (!agreed) {
+      const first = starter === null;
+      if (first) starter = 'human';
+      agreed = true;
+      return land(human, () => show(first ? 'Good question! Now tap the AIs to help build it.' : 'Worth trying! Now tap the AIs to build it.'));
+    }
+    if (added.size < 3) return show('Not built yet. Tap the other AIs first.');
+    lit = party = true;
+    land(human, () => {
+      show(starter === 'human' ? 'Voilà! A human question, built with AI.\nWhat if AI goes first?' : 'Voilà! An AI suggestion, a human choice.\nWhat if the human goes first?');
+      buttons.forEach((x, i) => hop(x, 150 + i * 90));
+      const c = at(idea, .35), all = Object.values(colour);
+      for (let i = 0; i < 16; i++) fling(c, [c[0] + Math.cos(i * .393) * 110, c[1] + Math.sin(i * .393) * 60 + 30], all[i % 4], 40, 700 + i % 4 * 80);
+      setTimeout(() => { party = false; }, 1000); // stray taps must not wipe the ending
+    });
+  });
+  for (const b of buttons) if (b !== human) b.addEventListener('click', () => {
+    if (party) return;
+    hop(b);
+    fresh();
+    if (!agreed) {
+      if (starter) return;
+      starter = 'ai';
+      return land(b, () => { if (!agreed) { show('AI has a suggestion. Will the human say yes?'); hop(human, 500); } });
+    }
+    if (added.has(b.dataset.part)) return;
+    added.add(b.dataset.part);
+    land(b, () => {
+      if (lit) return;
+      if (added.size < 3) return show(added.size === 1 ? 'One part is in. Who else can help?' : 'Almost built. One more AI can help.');
+      show('It is built, but still dark. The final call is human.');
+      hop(human, 500);
+    });
+  });
+})();
+</script>
 </body>
 </html>
