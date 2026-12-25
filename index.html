@@ -8,35 +8,20 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Home page only: a tiny game. The human or an AI starts the idea, the AIs build the bulb, and the
-   human makes the final call. Who started decides the ending. Nothing moves until a visitor taps,
-   apart from one small hop each when the page opens. */
-body { padding-bottom: 330px; }
-.game { --size: 1; position: absolute; left: 24px; right: 24px; bottom: 112px; height: 170px; border-bottom: 1.5px solid #00274C; }
-@media (min-width: 701px) { .game { --size: 1.25; left: 40px; right: 40px; } body { padding-bottom: 380px; } }
-.game .ink { stroke: #00274C; stroke-linecap: round; fill: none; }
-.game button { position: absolute; bottom: 0; width: 52px; height: 76px; margin-left: -26px; padding: 0; border: 0; background: none; cursor: pointer; transform: scale(var(--size)); transform-origin: 50% 100%; }
-.game button svg { display: block; width: 64px; height: 76px; margin-left: -6px; overflow: visible; transition: transform .2s; animation: hello .5s ease-out var(--wait, .8s); }
-.game .lead { width: 60px; margin-left: -30px; transform: scale(calc(var(--size) * 1.2)); } /* the human stands a little taller */
-.game .lead svg { margin-left: -2px; }
-@media (hover: hover) { .game button:hover svg { transform: translateY(-5px); } }
-.game button:focus-visible { outline: 2px solid #2F65A7; outline-offset: 2px; border-radius: 8px; }
-@keyframes hello { 40% { transform: translateY(-10px); } }
-.game .idea { position: absolute; left: 39%; bottom: 0; width: 104px; margin-left: -52px; transform: scale(var(--size)); transform-origin: 50% 100%; }
-.game .idea svg { display: block; width: 104px; height: 150px; overflow: visible; }
-.game .plan { fill: none; stroke: #A9BACD; stroke-width: 1.4; stroke-dasharray: 3 4; stroke-linecap: round; }
-.game .ask { font-size: 34px; font-weight: 700; fill: #00274C; text-anchor: middle; opacity: 0; transition: opacity .3s; }
-.game .asked .ask { opacity: 1; }
-.game .part { opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .45s cubic-bezier(.3, 1.7, .5, 1); }
-.game .part.in { opacity: 1; transform: none; }
-.game .part.in + .plan, .game .lit .ask, .game .wired .ask { opacity: 0; }
-.game .glass { fill: #fff; transition: fill .5s; }
-.game .lit .glass { fill: #FFE27A; }
-.game .rays { opacity: 0; transform: scale(.8); transform-origin: 52px 54px; transition: opacity .4s, transform .5s cubic-bezier(.3, 1.7, .5, 1); }
-.game .lit .rays { opacity: 1; transform: none; }
-.game .say { position: absolute; left: 0; right: 0; top: 100%; margin: 14px 0 0; font-size: 13px; text-align: center; white-space: pre-line; color: #595959; }
-.game .bit { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .game * { animation: none !important; transition: none !important; } }
+/* Home page only: one line that becomes a person, an idea and an AI. It draws itself once, then stays still. */
+body { padding-bottom: 225px; }
+.line { --h: min(84px, 22vw); --w: 2.65; position: absolute; left: 24px; right: 24px; bottom: 72px; display: flex; align-items: flex-end; }
+@media (min-width: 701px) { .line { --h: 116px; --w: 1.9; left: 40px; right: 40px; bottom: 104px; } body { padding-bottom: 300px; } }
+.line svg { flex: none; height: var(--h); overflow: visible; }
+.line path { fill: none; stroke: #8C9DB3; stroke-width: var(--w); stroke-linejoin: round; stroke-dasharray: 1; animation: draw var(--t, .3s) linear var(--d) backwards; }
+.line i { flex: 1; height: 2px; margin-bottom: -1px; background: #8C9DB3; transform-origin: 0 0; animation: grow .2s linear var(--d) backwards; }
+.line .tint { fill: #FBEBB5; stroke: none; animation: appear .8s ease-out var(--d) backwards; }
+.line .dot { fill: #8C9DB3; animation: appear .3s var(--d) backwards; }
+.line .spark { fill: #FFCB05; stroke: none; animation: appear .8s ease-out var(--d) backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .line * { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -64,155 +49,28 @@ body { padding-bottom: 330px; }
 
   <p> Feel free to reach out at <a href="mailto:yongjlee@umich.edu">yongjlee@umich.edu</a> :) </p>
 
-  <!-- Tiny game: anyone can start, the AIs build, the human makes the final call. Original drawings, not official logos. -->
-  <div class="game" role="group" aria-label="Small game: light the idea">
-    <div class="idea" aria-hidden="true"><svg viewBox="0 0 104 150">
-      <path class="rays" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" d="M52-8V-20M96 10L105 1M8 10L-1 1M112 54H124M-8 54H-20"/>
-      <g class="part" data-part="sunburst"><path class="glass" stroke="#d97a50" stroke-width="3.5" stroke-linejoin="round" d="M36 110C36 92 6 86 6 52A46 46 0 0 1 98 52C98 86 68 92 68 110Z"/></g>
-      <path class="plan" d="M36 110C36 92 6 86 6 52A46 46 0 0 1 98 52C98 86 68 92 68 110Z"/>
-      <text class="ask" x="52" y="66">?</text>
-      <g class="part" data-part="star"><path fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M45 108V84L32 58L42 66L52 56L62 66L72 58L59 84V108"/></g>
-      <g class="part" data-part="human"><path fill="#FFCB05" stroke="#00274C" stroke-width="1.6" stroke-linejoin="round" d="M52 24L56.500 36.500L69 41L56.500 45.500L52 58L47.500 45.500L35 41L47.500 36.500Z"/></g>
-      <g class="part" data-part="robot"><rect x="33" y="112" width="38" height="9" rx="4" fill="#12a37f"/><rect x="35" y="123" width="34" height="9" rx="4" fill="#12a37f"/><path fill="#0d7d61" d="M39 134H65L60 149H44Z"/></g>
-      <path class="plan" d="M37 112H67A4 4 0 0 1 67 121H37A4 4 0 0 1 37 112ZM39 123H65A4 4 0 0 1 65 132H39A4 4 0 0 1 39 123ZM39 134H65L60 149H44Z"/>
-    </svg></div>
-    <button type="button" class="lead" data-part="human" aria-label="Human" style="left:13%">
-      <svg viewBox="-32 -76 64 76">
-        <path class="ink" stroke-width="2.5" d="M-3.5-10V-3M3.5-10V-3"/>
-        <rect x="-7" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/><rect x="1" y="-4.5" width="6" height="4.5" rx="1.5" fill="#00274C"/>
-        <g transform="translate(-5 -21)"><path class="ink wave" stroke-width="2.5" d="M0 0L-7 7"/></g>
-        <g transform="translate(5 -21)"><path class="ink wave r" stroke-width="2.5" d="M0 0L7 7"/></g>
-        <path fill="#FFCB05" stroke="#00274C" stroke-width="1.8" stroke-linejoin="round" d="M-5-24H5L9-9H-9Z"/>
-        <path fill="#00274C" d="M-16-38Q-17-55 0-55Q17-55 16-38L18-27Q13-26 12-31H-12Q-13-26-18-27Z"/>
-        <circle cx="0" cy="-37" r="13.5" fill="#fff" stroke="#00274C" stroke-width="1.8"/>
-        <path fill="#00274C" d="M-13.5-40Q-12-52 0-52Q12-52 13.5-40Q9-45 5-41Q3-46-2-42Q-6-46-13.5-40Z"/>
-        <circle cx="-5.5" cy="-35" r="2.3" fill="#00274C"/><circle cx="5.5" cy="-35" r="2.3" fill="#00274C"/>
-        <circle cx="-4.8" cy="-35.8" r=".8" fill="#fff"/><circle cx="6.2" cy="-35.8" r=".8" fill="#fff"/>
-        <circle cx="-9" cy="-31" r="1.7" fill="#f4a6a0"/><circle cx="9" cy="-31" r="1.7" fill="#f4a6a0"/>
-        <path class="ink" stroke-width="1.2" d="M-2.5-30.5Q0-28.5 2.5-30.5"/>
-      </svg>
-    </button>
-    <button type="button" data-part="robot" aria-label="Robot" style="left:63%; --wait:1s">
-      <svg viewBox="-32 -76 64 76">
-        <path class="ink" stroke-width="3" d="M-6-11V-2M6-11V-2"/>
-        <path stroke="#12a37f" stroke-width="4" stroke-linecap="round" d="M-12-22l-7 6M12-22l7 6"/>
-        <rect x="-12" y="-27" width="24" height="17" rx="5" fill="#12a37f"/>
-        <rect x="-16" y="-49" width="32" height="21" rx="8" fill="#12a37f"/>
-        <rect x="-11" y="-44" width="22" height="11" rx="5.5" fill="#fff"/>
-        <circle cx="-4.5" cy="-38.5" r="2.2" fill="#00274C"/><circle cx="4.5" cy="-38.5" r="2.2" fill="#00274C"/>
-        <path stroke="#12a37f" stroke-width="2.5" d="M0-49v-4"/>
-        <circle class="blink" cx="0" cy="-54.5" r="2.5" fill="#FFCB05"/>
-      </svg>
-    </button>
-    <button type="button" data-part="sunburst" aria-label="Sunburst" style="left:78%; --wait:1.15s">
-      <svg viewBox="-32 -76 64 76">
-        <path class="ink" stroke-width="3" d="M-5-12V-2M5-12V-2"/>
-        <g transform="translate(0 -33)">
-          <path class="spin" stroke="#d97a50" stroke-width="5" stroke-linecap="round" d="M0 0V-22M0 0L8.5-14.7M0 0L19-11M0 0H17M0 0L19 11M0 0L8.5 14.7M0 0V22M0 0L-8.5 14.7M0 0L-19 11M0 0H-17M0 0L-19-11M0 0L-8.5-14.7"/>
-          <circle r="9.5" fill="#d97a50"/>
-          <circle cx="-3.6" cy="-1" r="3" fill="#fff"/><circle cx="3.6" cy="-1" r="3" fill="#fff"/>
-          <circle cx="-3" cy="-.6" r="1.4" fill="#00274C"/><circle cx="4.2" cy="-.6" r="1.4" fill="#00274C"/>
-        </g>
-      </svg>
-    </button>
-    <button type="button" data-part="star" aria-label="Star" style="left:93%; --wait:1.3s">
-      <svg viewBox="-32 -76 64 76">
-        <defs>
-          <path id="star" d="M0-24Q6-6 24 0Q6 6 0 24Q-6 6-24 0Q-6-6 0-24Z"/>
-          <radialGradient id="gem-r" gradientUnits="userSpaceOnUse" cx="0" cy="-24" r="22"><stop offset=".15" stop-color="#ea4335"/><stop offset="1" stop-color="#ea4335" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gem-y" gradientUnits="userSpaceOnUse" cx="-24" cy="0" r="22"><stop offset=".15" stop-color="#fbbc04"/><stop offset="1" stop-color="#fbbc04" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gem-g" gradientUnits="userSpaceOnUse" cx="0" cy="24" r="22"><stop offset=".15" stop-color="#34a853"/><stop offset="1" stop-color="#34a853" stop-opacity="0"/></radialGradient>
-        </defs>
-        <path class="ink" stroke-width="3" d="M-3.5-18L-5-2M3.5-18L5-2"/>
-        <g transform="translate(0 -32)">
-          <g class="twinkle">
-            <use href="#star" fill="#3b82f6"/><use href="#star" fill="url(#gem-r)"/><use href="#star" fill="url(#gem-y)"/><use href="#star" fill="url(#gem-g)"/>
-          </g>
-          <circle cx="-4.2" cy="-1" r="2.3" fill="#fff"/><circle cx="4.2" cy="-1" r="2.3" fill="#fff"/>
-        </g>
-      </svg>
-    </button>
-    <p class="say" aria-live="polite">Who should start the idea? Tap anyone.</p>
+  <!-- Decorative picture: a single line drawing. Original artwork. -->
+  <div class="line" role="img" aria-label="One continuous line that draws a person, a light bulb and a robot">
+    <i style="--d:.3s"></i>
+    <svg viewBox="0 0 100 110"><path pathLength="1" style="--d:.5s; --t:1s" d="M0 110H12C25 109 33 101 31 87C18 76 11 59 15 41C20 18 41 7 62 11C80 15 88 29 86 43C86 49 90 54 95 61C96 64 94 65 89 66C89 69 91 70 90 72C89 73 88 74 89 76C89 78 87 79 88 82C88 88 82 90 73 88C66 87 63 91 64 97C65 106 74 110 84 110H100"/></svg>
+    <i style="--d:1.5s"></i>
+    <svg viewBox="0 0 48 110"><path pathLength="1" style="--d:1.7s; --t:.4s" d="M0 110C12 110 28 108 31 95C32 84 16 84 17 95C20 108 36 110 48 110"/></svg>
+    <i style="--d:2.1s"></i>
+    <svg viewBox="0 0 100 110">
+      <path class="tint" style="--d:3.2s" d="M46 86C46 74 28 68 28 45A28 28 0 0 1 84 45C84 68 66 74 66 86Z"/>
+      <path pathLength="1" style="--d:2.3s; --t:.9s" d="M0 110H40V82C40 70 22 64 22 40A28 28 0 0 1 78 40C78 64 60 70 60 82V110H100"/>
+      <path pathLength="1" style="--d:3.1s; --t:.2s" d="M40 90H60M40 99H60"/>
+      <path class="spark" style="--d:3.4s" d="M50 24L54 36L66 40L54 44L50 56L46 44L34 40L46 36Z"/>
+    </svg>
+    <i style="--d:3.2s"></i>
+    <svg viewBox="0 0 48 110"><path pathLength="1" style="--d:3.4s; --t:.4s" d="M0 110H8L16 94H32L40 110H48"/><circle class="dot" style="--d:3.6s" cx="16" cy="94" r="3"/><circle class="dot" style="--d:3.7s" cx="32" cy="94" r="3"/></svg>
+    <i style="--d:3.8s"></i>
+    <svg viewBox="0 0 100 110"><path pathLength="1" style="--d:4s; --t:.9s" d="M0 110H42V94H26A12 12 0 0 1 14 82V46A12 12 0 0 1 26 34H50V22A5 5 0 1 1 50.100 22V34H74A12 12 0 0 1 86 46V82A12 12 0 0 1 74 94H58V110H100"/><circle class="dot" style="--d:4.8s" cx="37" cy="62" r="4"/><circle class="dot" style="--d:4.8s" cx="63" cy="62" r="4"/></svg>
+    <i style="--d:4.9s"></i>
   </div>
 </main>
 
 <footer>© 2026 Yongjoon Lee</footer>
 
-<script>
-(() => {
-  const game = document.querySelector('.game'), idea = game.querySelector('.idea'), say = game.querySelector('.say');
-  const buttons = [...game.querySelectorAll('button')];
-  const colour = { robot: '#12a37f', sunburst: '#d97a50', star: '#3b82f6', human: '#FFCB05' };
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = say.textContent;
-  const sign = idea.querySelector('.ask');
-  let starter = null;   // who began this round: 'human' or 'ai'
-  let agreed = false;   // the human has asked, or has said yes to the AI's suggestion
-  let lit = false, party = false;
-  const added = new Set(); // the AI parts already in the bulb
-  const hop = (b, wait = 0) => still || b.firstElementChild.animate(
-    [{ transform: 'none' }, { transform: 'translateY(-22px)', easing: 'ease-in' }, { transform: 'none' }],
-    { duration: 420, delay: wait, easing: 'ease-out' });
-  // A coloured dot thrown between two points of the scene.
-  const fling = (from, to, c, lift, ms) => {
-    if (still) return;
-    const d = document.createElement('i'); d.className = 'bit'; d.style.background = c; game.append(d);
-    d.animate([{ transform: `translate(${from[0]}px,${from[1]}px)`, easing: 'ease-out' },
-      { transform: `translate(${(from[0] + to[0]) / 2}px,${Math.min(from[1], to[1]) - lift}px)`, easing: 'ease-in' },
-      { transform: `translate(${to[0]}px,${to[1]}px)` }], ms).onfinish = () => d.remove();
-  };
-  const at = (el, up) => { const g = game.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left + r.width / 2 - g.left, r.top + r.height * up - g.top]; };
-  const show = text => {
-    for (const p of idea.querySelectorAll('.part')) p.classList.toggle('in', p.dataset.part === 'human' ? lit : added.has(p.dataset.part));
-    idea.classList.toggle('asked', starter !== null);
-    sign.textContent = starter === 'ai' ? '!' : '?';
-    idea.classList.toggle('wired', added.has('star'));
-    idea.classList.toggle('lit', lit);
-    say.textContent = text;
-  };
-  const human = game.querySelector('.lead');
-  const land = (b, then) => { fling(at(b, .3), at(idea, .4), colour[b.dataset.part], 60, 450); setTimeout(then, still ? 0 : 430); };
-  // After a finished round the next tap starts a new one, so visitors can try the other route.
-  const fresh = () => { if (!lit) return; starter = null; agreed = lit = false; added.clear(); show(start); };
-  human.addEventListener('click', () => {
-    if (party) return;
-    hop(human);
-    fresh();
-    if (!agreed) {
-      const first = starter === null;
-      if (first) starter = 'human';
-      agreed = true;
-      return land(human, () => show(first ? 'Good question! Now tap the AIs to help answer it.' : 'Worth trying! Now tap the AIs to build it.'));
-    }
-    if (added.size < 3) return show('Not built yet. Tap the other AIs first.');
-    lit = party = true;
-    land(human, () => {
-      show(starter === 'human' ? 'Voilà! A human question, answered with AI.\nWhat if AI goes first?' : 'Voilà! An AI idea, chosen by a human.\nWhat if the human goes first?');
-      buttons.forEach((x, i) => hop(x, 150 + i * 90));
-      const c = at(idea, .35), all = Object.values(colour);
-      for (let i = 0; i < 16; i++) fling(c, [c[0] + Math.cos(i * .393) * 110, c[1] + Math.sin(i * .393) * 60 + 30], all[i % 4], 40, 700 + i % 4 * 80);
-      setTimeout(() => { party = false; }, 1000); // stray taps must not wipe the ending
-    });
-  });
-  for (const b of buttons) if (b !== human) b.addEventListener('click', () => {
-    if (party) return;
-    hop(b);
-    fresh();
-    if (!agreed) {
-      if (starter) return;
-      starter = 'ai';
-      return land(b, () => { if (!agreed) { show('AI has a suggestion. Will the human say yes?'); hop(human, 500); } });
-    }
-    if (added.has(b.dataset.part)) return;
-    added.add(b.dataset.part);
-    land(b, () => {
-      if (lit) return;
-      if (added.size < 3) return show(added.size === 1 ? 'One part is in. Who else can help?' : 'Almost built. One more AI can help.');
-      show('It is built, but still dark. The final call is human.');
-      hop(human, 500);
-    });
-  });
-})();
-</script>
 </body>
 </html>
